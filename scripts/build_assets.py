@@ -22,8 +22,8 @@ TYPING = [
 ]
 
 DEGREES = [
-    ("Lic. en Gestión y Desarrollo de Tecnología", C["green"]),
-    ("Maestría en Diseño Multimedia", C["cyan"]),
+    ("Lic. en Gestión y Desarrollo de Tecnología", "#b98cff"),
+    ("Maestría en Diseño Multimedia", "#4ade80"),
 ]
 
 PROJECTS = [
@@ -224,14 +224,57 @@ def star(x, y, r, color):
 
 # ---------------------------------------------------------------- SVGs
 
+NEON_PURPLE = "#b98cff"
+NEON_GREEN = "#4ade80"
+
+
+def circuits():
+    """Pistas de circuito y líneas de código como las del banner de Samilly y Gekko."""
+    traces = [
+        # (puntos, color, retraso de la animación)
+        ("620,28 700,28 730,58 860,58", NEON_GREEN, 0.0),
+        ("1200,40 1120,40 1090,70 1000,70", NEON_GREEN, 1.2),
+        ("1200,120 1150,120 1130,140 1130,180", NEON_GREEN, 2.1),
+        ("1200,300 1140,300 1110,330 1030,330", NEON_GREEN, 0.6),
+        ("1200,370 1120,370", NEON_GREEN, 1.7),
+        ("0,372 40,372 66,346 66,320", NEON_PURPLE, 0.9),
+        ("600,400 600,388 618,372 690,372", NEON_PURPLE, 2.6),
+        ("0,24 30,24 48,42 48,62", NEON_PURPLE, 1.4),
+    ]
+    out = []
+    for pts, color, delay in traces:
+        first, last = pts.split()[0].split(","), pts.split()[-1].split(",")
+        out.append(
+            f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-opacity=".35" stroke-width="1.6"/>'
+            f'<polyline class="pulse-line" style="animation-delay:{delay}s" points="{pts}" fill="none" stroke="{color}" '
+            f'stroke-width="2" stroke-dasharray="26 400" stroke-linecap="round"/>'
+            f'<circle cx="{last[0]}" cy="{last[1]}" r="3.6" fill="{C["bg0"]}" stroke="{color}" stroke-width="1.6"/>'
+        )
+    # líneas de código tenues arriba, como en el banner
+    code, y = [], 30
+    for row in [(470, 60, 90), (490, 120), (470, 40, 70, 50), (490, 150), (510, 80, 40), (470, 30)]:
+        x = row[0]
+        for seg in row[1:]:
+            code.append(f'<rect x="{x}" y="{y}" width="{seg}" height="4" rx="2" fill="{NEON_PURPLE}" fill-opacity=".16"/>')
+            x += seg + 10
+        y += 13
+    # hexágonos tenues abajo a la izquierda
+    import math
+    hexes = []
+    for cx, cy, r in [(30, 300, 16), (58, 316, 16), (30, 332, 16)]:
+        p = " ".join(f"{cx + r * math.cos(math.pi / 6 + i * math.pi / 3):.1f},{cy + r * math.sin(math.pi / 6 + i * math.pi / 3):.1f}" for i in range(6))
+        hexes.append(f'<polygon points="{p}" fill="none" stroke="{NEON_PURPLE}" stroke-opacity=".28" stroke-width="1.4"/>')
+    return "".join(out) + "".join(code) + "".join(hexes)
+
+
 def header():
     w, h = 1200, 400
     orb_defs, orbs, orb_css = glow_orbs([
-        (160, 40, 300, C["cyan"], 0.30),
-        (1080, 420, 320, C["magenta"], 0.26),
-        (930, 210, 230, C["green"], 0.30),
+        (140, 60, 320, "#8b5cf6", 0.34),
+        (430, 380, 260, "#7c3aed", 0.20),
+        (1150, 120, 300, NEON_GREEN, 0.20),
     ])
-    type_defs, type_body, type_css = typing_line(98.4, 300, 22, TYPING, C["cyan"])
+    type_defs, type_body, type_css = typing_line(98.4, 300, 22, TYPING, NEON_GREEN)
 
     chips, cx = [], 72
     for text, color in DEGREES:
@@ -240,52 +283,56 @@ def header():
         cx += cw + 12
 
     defs = (
-        f'<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{C["bg0"]}"/>'
-        f'<stop offset=".65" stop-color="#0a1119"/><stop offset="1" stop-color="#0b0d14"/></linearGradient>'
-        f'<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">'
-        f'<path d="M40 0H0V40" fill="none" stroke="#17222f" stroke-width="1"/></pattern>'
-        f'<radialGradient id="gridfade" cx=".32" cy=".42" r=".75"><stop offset="0" stop-color="#fff"/>'
-        f'<stop offset="1" stop-color="#000"/></radialGradient>'
-        f'<mask id="gridmask"><rect width="{w}" height="{h}" fill="url(#gridfade)"/></mask>'
-        f'<linearGradient id="title" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{C["green"]}"/>'
-        f'<stop offset="1" stop-color="{C["cyan"]}"/></linearGradient>'
-        f'<linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{C["green"]}" stop-opacity="0"/>'
-        f'<stop offset=".3" stop-color="{C["green"]}"/><stop offset=".6" stop-color="{C["cyan"]}"/>'
-        f'<stop offset="1" stop-color="{C["magenta"]}" stop-opacity="0"/></linearGradient>'
-        f'<radialGradient id="mascotfade" cx=".55" cy=".48" r=".58"><stop offset=".45" stop-color="#fff"/>'
-        f'<stop offset="1" stop-color="#000"/></radialGradient>'
-        f'<linearGradient id="mascotfloor" x1="0" y1="0" x2="0" y2="1"><stop offset=".72" stop-color="#fff"/>'
+        f'<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#140c24"/>'
+        f'<stop offset=".55" stop-color="#0c0b18"/><stop offset="1" stop-color="#071512"/></linearGradient>'
+        f'<linearGradient id="title" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4b8ff"/>'
+        f'<stop offset=".45" stop-color="{NEON_PURPLE}"/><stop offset="1" stop-color="{NEON_GREEN}"/></linearGradient>'
+        f'<linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{NEON_PURPLE}" stop-opacity="0"/>'
+        f'<stop offset=".3" stop-color="{NEON_PURPLE}"/><stop offset=".7" stop-color="{NEON_GREEN}"/>'
+        f'<stop offset="1" stop-color="{NEON_GREEN}" stop-opacity="0"/></linearGradient>'
+        f'<linearGradient id="artfade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000"/>'
+        f'<stop offset=".22" stop-color="#fff"/><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>'
+        f'<linearGradient id="artfloor" x1="0" y1="0" x2="0" y2="1"><stop offset=".8" stop-color="#fff"/>'
         f'<stop offset="1" stop-color="#000"/></linearGradient>'
-        f'<mask id="mascotmask" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#mascotfade)"/></mask>'
-        f'<mask id="floormask" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#mascotfloor)"/></mask>'
+        f'<mask id="artmask" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#artfade)"/></mask>'
+        f'<mask id="floormask" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#artfloor)"/></mask>'
         f'<filter id="blur" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="14"/></filter>'
+        f'<filter id="neon" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>'
         + orb_defs + type_defs
+    )
+    brace = (
+        f'<text x="{{x}}" y="196" font-family="{SANS}" font-weight="500" font-size="104" fill="{{c}}" '
+        f'filter="url(#neon)" opacity=".8">{{ch}}</text>'
+        f'<text x="{{x}}" y="196" font-family="{SANS}" font-weight="500" font-size="104" fill="{{c}}">{{ch}}</text>'
     )
     body = (
         f'<rect width="{w}" height="{h}" fill="url(#bg)"/>'
-        f'<rect width="{w}" height="{h}" fill="url(#grid)" mask="url(#gridmask)"/>'
-        + orbs +
-        f'<g class="blend" mask="url(#floormask)"><image class="mascot" href="{image_uri("mascot.jpg")}" x="676" y="58" '
-        f'width="530" height="343" mask="url(#mascotmask)"/></g>'
+        + orbs + circuits() +
+        f'<g mask="url(#floormask)"><image class="art" href="{image_uri("samilly-gekko.jpg")}" x="700" y="0" '
+        f'width="500" height="400" mask="url(#artmask)"/></g>'
         f'<text x="72" y="104" font-family="{MONO}" font-size="17">'
-        f'<tspan fill="{C["green"]}">the-gekko@arch</tspan><tspan fill="{C["muted"]}">:</tspan>'
-        f'<tspan fill="{C["cyan"]}">~</tspan><tspan fill="{C["muted"]}">$ </tspan>'
+        f'<tspan fill="{NEON_GREEN}">the-gekko@arch</tspan><tspan fill="{C["muted"]}">:</tspan>'
+        f'<tspan fill="{NEON_PURPLE}">~</tspan><tspan fill="{C["muted"]}">$ </tspan>'
         f'<tspan fill="{C["text"]}">whoami</tspan></text>'
-        f'<text x="66" y="194" font-family="{SANS}" font-weight="700" font-size="92" letter-spacing="-2" '
-        f'fill="url(#title)" opacity=".55" filter="url(#blur)">The-Gekko</text>'
-        f'<text x="66" y="194" font-family="{SANS}" font-weight="700" font-size="92" letter-spacing="-2" '
+        + brace.format(x=30, c=NEON_PURPLE, ch="{")
+        + f'<text x="72" y="194" font-family="{SANS}" font-weight="700" font-size="92" letter-spacing="-2" '
+        f'fill="url(#title)" opacity=".6" filter="url(#blur)">The-Gekko</text>'
+        f'<text x="72" y="194" font-family="{SANS}" font-weight="700" font-size="92" letter-spacing="-2" '
         f'fill="url(#title)">The-Gekko</text>'
-        f'<text x="72" y="240" font-family="{SANS}" font-weight="500" font-size="28" letter-spacing="1" fill="{C["soft"]}">'
-        f'<tspan fill="{C["magenta"]}" font-family="{MONO}">// </tspan>Soluciones Tech</text>'
-        f'<text x="72" y="300" font-family="{MONO}" font-size="22" fill="{C["magenta"]}">&gt;</text>'
+        + brace.format(x=548, c=NEON_GREEN, ch="}")
+        + f'<text x="72" y="240" font-family="{SANS}" font-weight="500" font-size="28" letter-spacing="1" fill="{C["soft"]}">'
+        f'<tspan fill="{NEON_PURPLE}" font-family="{MONO}">// </tspan>Soluciones Tech</text>'
+        f'<text x="72" y="300" font-family="{MONO}" font-size="22" fill="{NEON_PURPLE}">&gt;</text>'
         + type_body + "".join(chips) +
         f'<rect y="{h - 2}" width="{w}" height="2" fill="url(#edge)"/>'
     )
     css = font_css("sg500", "sg700", "jb400") + orb_css + type_css + (
-        ".blend{mix-blend-mode:lighten}.mascot{animation:float 6s ease-in-out infinite}"
-        "@keyframes float{50%{transform:translateY(-8px)}}"
+        ".pulse-line{animation:trace 4s linear infinite}"
+        "@keyframes trace{from{stroke-dashoffset:426}to{stroke-dashoffset:0}}"
+        ".art{animation:breathe 6s ease-in-out infinite}"
+        "@keyframes breathe{50%{opacity:.9}}"
     )
-    write(OUT / "header.svg", svg_doc(w, h, "The-Gekko · Soluciones Tech — desarrollador con ojo de diseñador", body, css, defs))
+    write(OUT / "header.svg", svg_doc(w, h, "The-Gekko · Soluciones Tech, con Samilly y Gekko — desarrollador con ojo de diseñador", body, css, defs))
 
 
 def divider():
