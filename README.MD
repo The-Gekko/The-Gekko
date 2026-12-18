@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/header.svg" width="100%" alt="The-Gekko · Soluciones Tech — desarrollador con ojo de diseñador"/>
+<img src="assets/banner.jpg" width="100%" alt="Welcome to my GitHub · Samilly &amp; Gekko · Developer portfolio, tech y code"/>
 
 <p>
   <a href="#-sobre-mí">Sobre mí</a> ·
@@ -83,6 +83,7 @@ curl -fsSL https://raw.githubusercontent.com/The-Gekko/GekkoApp/main/scripts/ins
 <img src="assets/footer.svg" width="100%" alt="Transformando la lógica en estética, un commit a la vez."/>
 
 <!--
+  La portada es assets/banner.jpg (imagen fija).
   Los SVG de assets/ se generan con:  python3 scripts/build_assets.py
   Las estadísticas y la snake las publica la Action «Perfil · estadísticas y snake»
   (.github/workflows/profile.yml) en la rama `output`.
