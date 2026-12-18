@@ -319,7 +319,7 @@ def header():
         f'fill="url(#title)" opacity=".6" filter="url(#blur)">The-Gekko</text>'
         f'<text x="72" y="194" font-family="{SANS}" font-weight="700" font-size="92" letter-spacing="-2" '
         f'fill="url(#title)">The-Gekko</text>'
-        + brace.format(x=548, c=NEON_GREEN, ch="}")
+        + brace.format(x=530, c=NEON_GREEN, ch="}")
         + f'<text x="72" y="240" font-family="{SANS}" font-weight="500" font-size="28" letter-spacing="1" fill="{C["soft"]}">'
         f'<tspan fill="{NEON_PURPLE}" font-family="{MONO}">// </tspan>Soluciones Tech</text>'
         f'<text x="72" y="300" font-family="{MONO}" font-size="22" fill="{NEON_PURPLE}">&gt;</text>'
