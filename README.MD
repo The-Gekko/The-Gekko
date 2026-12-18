@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.jpg" width="100%" alt="Welcome to my GitHub · Samilly &amp; Gekko · Developer portfolio, tech y code"/>
+<img src="assets/header.svg" width="100%" alt="The-Gekko · Soluciones Tech — desarrollador con ojo de diseñador"/>
 
 <p>
   <a href="#-sobre-mí">Sobre mí</a> ·
@@ -73,7 +73,7 @@ curl -fsSL https://raw.githubusercontent.com/The-Gekko/GekkoApp/main/scripts/ins
 <p align="center">¿Tienes un proyecto en mente? Escríbeme.</p>
 
 <p align="center">
-  <a href="mailto:anyaspy5426@gmail.com"><img src="assets/contact-gmail.svg" height="58" alt="Gmail: anyaspy5426@gmail.com"/></a>
+  <a href="mailto:thegekko5426@gmail.com"><img src="assets/contact-gmail.svg" height="58" alt="Gmail: thegekko5426@gmail.com"/></a>
   &nbsp;
   <a href="https://discordapp.com/users/thegekko5"><img src="assets/contact-discord.svg" height="58" alt="Discord: thegekko5"/></a>
 </p>
@@ -83,7 +83,6 @@ curl -fsSL https://raw.githubusercontent.com/The-Gekko/GekkoApp/main/scripts/ins
 <img src="assets/footer.svg" width="100%" alt="Transformando la lógica en estética, un commit a la vez."/>
 
 <!--
-  La portada es assets/banner.jpg (imagen fija).
   Los SVG de assets/ se generan con:  python3 scripts/build_assets.py
   Las estadísticas y la snake las publica la Action «Perfil · estadísticas y snake»
   (.github/workflows/profile.yml) en la rama `output`.

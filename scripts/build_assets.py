@@ -6,14 +6,25 @@ Uso:  python3 scripts/build_assets.py
 Para cambiar un texto (una tarjeta de proyecto, el setup, el stack) edita los
 datos de este archivo y vuelve a ejecutarlo. Las estadísticas de GitHub no
 salen de aquí: las genera scripts/github_stats.py desde la Action del perfil.
-La imagen de portada (assets/banner.jpg) tampoco: es una imagen fija.
 """
 
-from svgkit import C, MONO, ROOT, SANS, chip, font_css, icon, icons, image_uri, mono_width, readable, svg_doc, t, write
+from svgkit import C, MONO, MONO_ADVANCE, ROOT, SANS, chip, font_css, icon, icons, image_uri, mono_width, readable, svg_doc, t, write
 
 OUT = ROOT / "assets"
 
 # ---------------------------------------------------------------- datos
+
+TYPING = [
+    "Desarrollador con ojo de diseñador",
+    "Rust · Tauri · Python · GTK · QML",
+    "Arch Linux + dotfiles al extremo",
+    "Transformando la lógica en estética",
+]
+
+DEGREES = [
+    ("Lic. en Gestión y Desarrollo de Tecnología", C["green"]),
+    ("Maestría en Diseño Multimedia", C["cyan"]),
+]
 
 PROJECTS = [
     {
@@ -127,7 +138,7 @@ ARCH_LOGO = r"""                   -`
 MOTTO = "Transformando la lógica en estética, un commit a la vez."
 
 CONTACT = [
-    ("gmail", "Gmail", "anyaspy5426@gmail.com"),
+    ("gmail", "Gmail", "thegekko5426@gmail.com"),
     ("discord", "Discord", "thegekko5"),
 ]
 
@@ -153,6 +164,54 @@ def glow_orbs(orbs):
     return "".join(defs), "".join(body), css
 
 
+def typing_line(x, y, size, phrases, color):
+    """Texto que se escribe y se borra en bucle (SMIL, funciona dentro de <img>)."""
+    cw = size * MONO_ADVANCE
+    type_s, hold_s, erase_s, gap_s = 0.055, 2.2, 0.022, 0.35
+    points, spans, now = [], [], 0.0
+    for phrase in phrases:
+        start = now
+        for n in range(len(phrase) + 1):
+            points.append((now, n * cw))
+            now += type_s
+        now += hold_s
+        for n in range(len(phrase), -1, -1):
+            points.append((now, n * cw))
+            now += erase_s
+        now += gap_s
+        spans.append((start, now))
+    total = now
+    key_times = ";".join(f"{p[0] / total:.5f}" for p in points)
+    widths = ";".join(f"{p[1]:.1f}" for p in points)
+    cursor_x = ";".join(f"{x + p[1]:.1f}" for p in points)
+    first_w = len(phrases[0]) * cw
+
+    texts = []
+    for i, (phrase, (start, end)) in enumerate(zip(phrases, spans)):
+        if i == 0:
+            values, times = "visible;hidden", f"0;{end / total:.5f}"
+        else:
+            values, times = "hidden;visible;hidden", f"0;{start / total:.5f};{end / total:.5f}"
+        texts.append(
+            f'<text x="{x}" y="{y}" visibility="{"visible" if i == 0 else "hidden"}">{t(phrase)}'
+            f'<animate attributeName="visibility" values="{values}" keyTimes="{times}" '
+            f'dur="{total:.2f}s" calcMode="discrete" repeatCount="indefinite"/></text>'
+        )
+    defs = (
+        f'<clipPath id="typeclip"><rect x="{x}" y="{y - size}" height="{size * 1.5}" width="{first_w:.1f}">'
+        f'<animate attributeName="width" values="{widths}" keyTimes="{key_times}" dur="{total:.2f}s" '
+        f'calcMode="discrete" repeatCount="indefinite"/></rect></clipPath>'
+    )
+    body = (
+        f'<g clip-path="url(#typeclip)" font-family="{MONO}" font-size="{size}" fill="{color}">{"".join(texts)}</g>'
+        f'<rect class="blink" x="{x + first_w:.1f}" y="{y - size * 0.82:.1f}" width="{cw * 0.9:.1f}" height="{size * 1.05:.1f}" '
+        f'fill="{color}" rx="2"><animate attributeName="x" values="{cursor_x}" keyTimes="{key_times}" '
+        f'dur="{total:.2f}s" calcMode="discrete" repeatCount="indefinite"/></rect>'
+    )
+    css = ".blink{animation:blink 1.05s steps(1) infinite}@keyframes blink{50%{opacity:0}}"
+    return defs, body, css
+
+
 def star(x, y, r, color):
     import math
     pts = []
@@ -164,6 +223,70 @@ def star(x, y, r, color):
 
 
 # ---------------------------------------------------------------- SVGs
+
+def header():
+    w, h = 1200, 400
+    orb_defs, orbs, orb_css = glow_orbs([
+        (160, 40, 300, C["cyan"], 0.30),
+        (1080, 420, 320, C["magenta"], 0.26),
+        (930, 210, 230, C["green"], 0.30),
+    ])
+    type_defs, type_body, type_css = typing_line(98.4, 300, 22, TYPING, C["cyan"])
+
+    chips, cx = [], 72
+    for text, color in DEGREES:
+        svg, cw = chip(cx, 330, text, color, size=13, height=30, pad=14)
+        chips.append(svg)
+        cx += cw + 12
+
+    defs = (
+        f'<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{C["bg0"]}"/>'
+        f'<stop offset=".65" stop-color="#0a1119"/><stop offset="1" stop-color="#0b0d14"/></linearGradient>'
+        f'<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">'
+        f'<path d="M40 0H0V40" fill="none" stroke="#17222f" stroke-width="1"/></pattern>'
+        f'<radialGradient id="gridfade" cx=".32" cy=".42" r=".75"><stop offset="0" stop-color="#fff"/>'
+        f'<stop offset="1" stop-color="#000"/></radialGradient>'
+        f'<mask id="gridmask"><rect width="{w}" height="{h}" fill="url(#gridfade)"/></mask>'
+        f'<linearGradient id="title" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{C["green"]}"/>'
+        f'<stop offset="1" stop-color="{C["cyan"]}"/></linearGradient>'
+        f'<linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{C["green"]}" stop-opacity="0"/>'
+        f'<stop offset=".3" stop-color="{C["green"]}"/><stop offset=".6" stop-color="{C["cyan"]}"/>'
+        f'<stop offset="1" stop-color="{C["magenta"]}" stop-opacity="0"/></linearGradient>'
+        f'<radialGradient id="mascotfade" cx=".55" cy=".48" r=".58"><stop offset=".45" stop-color="#fff"/>'
+        f'<stop offset="1" stop-color="#000"/></radialGradient>'
+        f'<linearGradient id="mascotfloor" x1="0" y1="0" x2="0" y2="1"><stop offset=".72" stop-color="#fff"/>'
+        f'<stop offset="1" stop-color="#000"/></linearGradient>'
+        f'<mask id="mascotmask" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#mascotfade)"/></mask>'
+        f'<mask id="floormask" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#mascotfloor)"/></mask>'
+        f'<filter id="blur" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="14"/></filter>'
+        + orb_defs + type_defs
+    )
+    body = (
+        f'<rect width="{w}" height="{h}" fill="url(#bg)"/>'
+        f'<rect width="{w}" height="{h}" fill="url(#grid)" mask="url(#gridmask)"/>'
+        + orbs +
+        f'<g class="blend" mask="url(#floormask)"><image class="mascot" href="{image_uri("mascot.jpg")}" x="676" y="58" '
+        f'width="530" height="343" mask="url(#mascotmask)"/></g>'
+        f'<text x="72" y="104" font-family="{MONO}" font-size="17">'
+        f'<tspan fill="{C["green"]}">the-gekko@arch</tspan><tspan fill="{C["muted"]}">:</tspan>'
+        f'<tspan fill="{C["cyan"]}">~</tspan><tspan fill="{C["muted"]}">$ </tspan>'
+        f'<tspan fill="{C["text"]}">whoami</tspan></text>'
+        f'<text x="66" y="194" font-family="{SANS}" font-weight="700" font-size="92" letter-spacing="-2" '
+        f'fill="url(#title)" opacity=".55" filter="url(#blur)">The-Gekko</text>'
+        f'<text x="66" y="194" font-family="{SANS}" font-weight="700" font-size="92" letter-spacing="-2" '
+        f'fill="url(#title)">The-Gekko</text>'
+        f'<text x="72" y="240" font-family="{SANS}" font-weight="500" font-size="28" letter-spacing="1" fill="{C["soft"]}">'
+        f'<tspan fill="{C["magenta"]}" font-family="{MONO}">// </tspan>Soluciones Tech</text>'
+        f'<text x="72" y="300" font-family="{MONO}" font-size="22" fill="{C["magenta"]}">&gt;</text>'
+        + type_body + "".join(chips) +
+        f'<rect y="{h - 2}" width="{w}" height="2" fill="url(#edge)"/>'
+    )
+    css = font_css("sg500", "sg700", "jb400") + orb_css + type_css + (
+        ".blend{mix-blend-mode:lighten}.mascot{animation:float 6s ease-in-out infinite}"
+        "@keyframes float{50%{transform:translateY(-8px)}}"
+    )
+    write(OUT / "header.svg", svg_doc(w, h, "The-Gekko · Soluciones Tech — desarrollador con ojo de diseñador", body, css, defs))
+
 
 def divider():
     w, h = 1200, 14
@@ -421,6 +544,7 @@ def contact_button(slug, label, value):
 
 def main():
     print("Generando SVG en assets/:")
+    header()
     divider()
     for p in PROJECTS:
         project_card(p)
